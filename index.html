@@ -31,9 +31,9 @@ button{background:#f5c518;color:black;border:none;padding:13px 15px;border-radiu
 <button onclick="ask()">SEND</button>
 <p class="small" id="status">Connecting...</p>
 <script>
-const SUPABASE_URL = https://aufhxgmzqkdepikzdoco.supabase.co/
-const SUPABASE_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1aGh4Z216cWtkZXBremRvZGNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDk3MzQsImV4cCI6MjExMjcyNTczNH0.3Ya-6MINoaKtiC3_YEAMwpyY0EeHOAhtrBLd-p7yZ2s
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL = "https://aufhxgmzqkdepikzdoco.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1aGh4Z216cWtkZXBremRvZGNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDk3MzQsImV4cCI6MjExMjcyNTczNH0.3Ya-6MINoaKtiC3_YEAMwpyY0EeHOAhtrBLd-p7yZ2s
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)";
 function unlock(){ if(document.getElementById("pin").value==="1475"){ document.getElementById("lock").style.display="none"; loadChats(); } else document.getElementById("pinError").innerText="Wrong PIN"; }
 function addMsg(t,who){ let d=document.createElement("div"); d.className="msg "+who; d.innerHTML=t; document.getElementById("chat").appendChild(d); document.getElementById("chat").scrollTop=99999; }
 async function loadChats(){ let {data}=await sb.from("chats").select("*").order("id",{ascending:true}).limit(20); if(data){ data.forEach(c=>addMsg(c.message,c.who)); document.getElementById("status").innerText="Connected ✅ - Memory ON"; } }
