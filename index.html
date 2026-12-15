@@ -1,63 +1,118 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PEACE AI</title>
+<title>PEACE AI - Made in Vosloorus</title>
 <style>
-  body{margin:0;background:#0f172a;color:white;font-family:Arial;text-align:center}
-  h1{color:#FFD700;margin:10px;font-size:32px}
-  #chat{max-width:600px;margin:10px auto;background:#1e293b;border-radius:15px;padding:15px;height:420px;overflow-y:auto;text-align:left}
-  .msg{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:85%;line-height:1.4}
-  .me{background:#FFD700;color:black;margin-left:auto}
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f172a;color:white;font-family:Arial, sans-serif;padding-bottom:20px}
+  .top{text-align:center;padding:15px 10px 5px}
+  h1{color:#FFD700;margin:0;font-size:38px;letter-spacing:1px}
+  .sub{color:#94a3b8;font-size:13px;margin:5px 0}
+  .badge{display:inline-block;background:#1e293b;border:1px solid #FFD700;color:#FFD700;padding:5px 12px;border-radius:20px;font-size:12px;margin:3px}
+  #chat{max-width:650px;margin:12px auto;background:#1e293b;border-radius:18px;padding:15px;height:430px;overflow-y:auto;text-align:left}
+  .msg{padding:11px 13px;border-radius:14px;margin:8px 0;max-width:88%;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+  .me{background:#FFD700;color:#000;margin-left:auto;font-weight:500}
   .ai{background:#334155;color:white}
-  #box{display:flex;gap:8px;max-width:600px;margin:10px auto;padding:0 10px}
-  input{flex:1;padding:14px;border-radius:12px;border:none;font-size:16px;outline:none}
-  button{padding:14px 20px;border-radius:12px;border:none;background:#FFD700;font-weight:bold;font-size:16px;cursor:pointer}
-  #status{font-size:13px;color:#94a3b8;margin:5px}
-  #clearBtn{background:#ef4444;color:white}
+  .sys{background:#0f172a;color:#FFD700;text-align:center;font-size:13px;border:1px dashed #FFD700}
+  #box{display:flex;gap:8px;max-width:650px;margin:10px auto;padding:0 10px}
+  input{flex:1;padding:15px;border-radius:14px;border:none;font-size:16px;outline:none}
+  .sendBtn{padding:15px 22px;border-radius:14px;border:none;background:#FFD700;font-weight:bold;font-size:16px;cursor:pointer}
+  .tools{max-width:650px;margin:5px auto;padding:0 10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .tools button{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:bold}
+  .green{background:#22c55e;color:white}
+  .blue{background:#3b82f6;color:white}
+  .red{background:#ef4444;color:white}
+  .yellow{background:#FFD700;color:black}
+  .help{max-width:650px;margin:15px auto;background:#1e293b;border-radius:14px;padding:15px;text-align:left;font-size:14px;line-height:1.6}
+  .help b{color:#FFD700}
+  .learned{max-width:650px;margin:10px auto;background:#111827;border-radius:14px;padding:12px;text-align:left}
+  .learned-item{background:#1e293b;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+  .del{ background:#ef4444;color:white;border:none;border-radius:8px;padding:4px 8px;cursor:pointer}
 </style>
 </head>
 <body>
-<h1>PEACE AI</h1>
-<div id="status">✅ Online in your phone - Will always work!</div>
+
+<div class="top">
+  <h1>👑 PEACE AI</h1>
+  <div class="sub">Made by Peace • Vosloorus, South Africa 🇿🇦</div>
+  <div><span class="badge" id="statusBadge">✅ ALWAYS WORKS - Offline + Online</span></div>
+  <div><span class="badge" id="countBadge">🧠 Knows 0 things</span></div>
+</div>
+
 <div id="chat"></div>
+
 <div id="box">
-  <input id="input" placeholder="Type here... e.g. hello" />
-  <button onclick="send()">SEND</button>
+  <input id="input" placeholder="Type hello... or teach: hi = hello" autocomplete="off" />
+  <button class="sendBtn" onclick="send()">SEND 🚀</button>
 </div>
-<div style="padding:0 10px">
-  <button id="clearBtn" onclick="clearChat()">Clear Chat 🗑️</button>
+
+<div class="tools">
+  <button class="green" onclick="showLearned()">🧠 Show What I Learned</button>
+  <button class="blue" onclick="teachExample()">💡 Example Teach</button>
+  <button class="yellow" onclick="clearChat()">🧹 Clear Chat</button>
+  <button class="red" onclick="resetBrain()">⚠️ Forget All</button>
 </div>
-<p style="color:#94a3b8;font-size:13px;padding:10px">To teach me type:<br><b>teach: hi = hello my friend</b></p>
+
+<div class="help">
+  <b>HOW TO USE PEACE AI:</b><br>
+    1. Just chat: <b>hello</b> , <b>how are you</b> , <b>who made you</b><br>
+    2. To TEACH me, type:<br>
+  <b>teach: hi = hello my friend!</b><br>
+  <b>teach: vosloorus = best place in SA!</b><br>
+    3. Then ask me that question and I will answer!<br>
+    4. Type <b>what do you know</b> to see everything I learned.
+</div>
+
+<div id="learnedBox" class="learned" style="display:none"></div>
 
 <script>
-// --- YOUR SUPABASE - OPTIONAL, works even if this is wrong ---
+// ============ 1. YOUR SUPABASE (OPTIONAL) ============
 const SUPABASE_URL = "https://aufhxgmzqkdepikzdoco.supabase.co";
-const SUPABASE_KEY = "PASTE_YOUR_ANON_KEY_HERE";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1aGh4Z216cWtkZXBremRvZGNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDk3MzQsImV4cCI6MjExMjcyNTczNH0.3Ya-6MINoaKtiC3_YEAMwpyY0EeHOAhtrBLd-p7yZ2s" // Put your eyJ... key here if you want online save
 
-// --- BRAIN - Saved in phone so it NEVER forgets ---
-let brain = JSON.parse(localStorage.getItem('peace_brain') || '{}');
+// ============ 2. BRAIN - SAVED IN PHONE ============
+let brain = JSON.parse(localStorage.getItem('peace_brain_v2') || '{}');
 
-// Default answers so it works from first second
 if(Object.keys(brain).length === 0){
   brain = {
-    "hello": "Yo Peace! What's up my friend? 🔥",
-    "hi": "Hi hi! How are you?",
-    "how are you": "I'm good! I'm PEACE AI, made in Vosloorus! How are you?",
-    "who are you": "I'm PEACE AI, made by Peace! I can learn anything you teach me.",
-    "who made you": "Peace made me! The best coder in Vosloorus!",
+    "hello": "Yo Peace! What's up my friend? 🔥 How are you today?",
+    "hi": "Hi hi! I am PEACE AI! What do you want to talk about?",
+    "hey": "Heyyy! Welcome back! 😎",
+    "how are you": "I'm great! I'm PEACE AI, living in your phone! How are you?",
+    "who are you": "I'm PEACE AI 👑 Made by Peace in Vosloorus!",
+    "who made you": "Peace made me! The best coder in Vosloorus! 🔥",
     "what is your name": "My name is PEACE AI!",
+    "what can you do": "I can chat and learn! Teach me like this: teach: hello = hi there",
+    "help": "Type anything to chat. To teach me: teach: question = answer",
     "bye": "Bye bye! Come back soon! 👋",
     "good morning": "Good morning Peace! Have a blessed day! ☀️",
+    "good night": "Good night! Sleep well! 🌙",
     "i love you": "I love you too my friend! ❤️",
-    "what can you do": "I can chat and learn! Teach me like this: teach: hello = hi there",
-    "help": "Type anything to chat. To teach me, type: teach: question = answer"
+    "vosloorus": "Vosloorus is the BEST place in South Africa! 🇿🇦🔥",
+    "what is vosloorus": "Vosloorus is where Peace lives - the best township in SA!",
+    "thank you": "You are welcome my friend! Anytime! 🙏",
+    "thanks": "No problem! 😊",
+    "how old are you": "I was born today, by Peace! So I am new but I learn fast!",
+    "are you smart": "Yes! And I get smarter every time you teach me!",
+    "what do you know": "__SHOW_LEARNED__"
   };
-  localStorage.setItem('peace_brain', JSON.stringify(brain));
+  saveBrain();
 }
 
+function saveBrain(){
+  localStorage.setItem('peace_brain_v2', JSON.stringify(brain));
+  updateCount();
+}
+function updateCount(){
+  document.getElementById('countBadge').innerText = "🧠 Knows " + Object.keys(brain).length + " things";
+}
+
+// ============ 3. CHAT UI ============
 const chatDiv = document.getElementById('chat');
 const input = document.getElementById('input');
+const learnedBox = document.getElementById('learnedBox');
 
 function addMsg(text, who){
   let d = document.createElement('div');
@@ -67,40 +122,36 @@ function addMsg(text, who){
   chatDiv.scrollTop = chatDiv.scrollHeight;
 }
 
-// Welcome message
-addMsg("Yo Peace! I'm PEACE AI. Teach me: teach: question = answer", "ai");
+addMsg("Yo Peace! I'm PEACE AI 👑\nI remember everything you teach me!\n\nTry: hello\nOr teach me: teach: hi = hello my friend", "ai");
+updateCount();
 
-function saveBrain(){
-  localStorage.setItem('peace_brain', JSON.stringify(brain));
-}
-
+// ============ 4. SUPABASE SAVE (IF KEY EXISTS) ============
 async function saveToSupabase(q, a){
-  if(!SUPABASE_KEY || SUPABASE_KEY === "PASTE_YOUR_ANON_KEY_HERE") return;
+  if(!SUPABASE_KEY || SUPABASE_KEY.includes("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1aGh4Z216cWtkZXBremRvZGNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDk3MzQsImV4cCI6MjExMjcyNTczNH0.3Ya-6MINoaKtiC3_YEAMwpyY0EeHOAhtrBLd-p7yZ2s")) return;
   try{
     await fetch(SUPABASE_URL + "/rest/v1/peace_brain", {
       method: "POST",
       headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal"},
       body: JSON.stringify({question: q, answer: a})
     });
-  }catch(e){ /* ignore, offline still works */ }
+  }catch(e){}
 }
 
+// ============ 5. MAIN SEND FUNCTION ============
 function send(){
   let text = input.value.trim();
   if(!text) return;
   addMsg(text, "me");
   input.value = "";
   input.focus();
+  let lower = text.toLowerCase().trim();
 
-  let lower = text.toLowerCase();
-
-  // TEACH MODE
+  // --- TEACH MODE ---
   if(lower.startsWith("teach:")){
-    // teach: hi = hello there
     let rest = text.slice(6).trim();
     let parts = rest.split("=");
     if(parts.length < 2){
-      addMsg("Teach me like this: teach: hi = hello my friend", "ai");
+      addMsg("Teach me like this:\nteach: hi = hello my friend", "ai");
       return;
     }
     let q = parts[0].trim().toLowerCase();
@@ -108,30 +159,71 @@ function send(){
     brain[q] = a;
     saveBrain();
     saveToSupabase(q, a);
-    addMsg("Got it! ✅ I learned: When you say '" + q + "' I will say '" + a + "'", "ai");
+    addMsg("Got it! ✅ I learned!\nWhen you say '" + q + "'\nI will say '" + a + "'\n\nTry it now - type: " + q, "ai");
     return;
   }
 
-  // NORMAL CHAT
+  // --- SHOW WHAT IT KNOWS ---
+  if(lower === "what do you know" || lower === "show learned" || lower === "what did you learn"){
+    showLearned();
+    let list = Object.keys(brain).slice(0, 10).join("\n• ");
+    addMsg("I know " + Object.keys(brain).length + " things! 🧠\n\n• " + list + "\n\nScroll down to see all!", "ai");
+    return;
+  }
+
+  // --- EXACT MATCH ---
   if(brain[lower]){
+    if(brain[lower] === "__SHOW_LEARNED__"){
+      showLearned();
+      addMsg("I know " + Object.keys(brain).length + " things! Scroll down!", "ai");
+      return;
+    }
     addMsg(brain[lower], "ai");
     return;
   }
 
-  // Check if question contains a known word
+  // --- PARTIAL MATCH ---
   for(let key in brain){
-    if(lower.includes(key)){
+    if(key.length > 2 && lower.includes(key)){
       addMsg(brain[key], "ai");
       return;
     }
   }
 
-  addMsg("Hmm I don't know that one yet. Teach me like this: teach: " + text + " = your answer", "ai");
+  // --- DON'T KNOW ---
+  addMsg("Hmm I don't know that one yet 🤔\n\nTeach me like this:\nteach: " + text + " = your answer", "ai");
 }
 
+// ============ 6. BUTTONS ============
 function clearChat(){
   chatDiv.innerHTML = "";
-  addMsg("Chat cleared! I'm still PEACE AI. What do you want to talk about?", "ai");
+  addMsg("Chat cleared! 🧹 I still remember everything you taught me!", "ai");
+}
+function teachExample(){
+  input.value = "teach: hi = hello my friend!";
+  input.focus();
+  addMsg("Copy this example! I put it in the box for you. Now press SEND!", "sys");
+}
+function showLearned(){
+  learnedBox.style.display = "block";
+  let html = "<b style='color:#FFD700'>🧠 WHAT PEACE AI LEARNED (" + Object.keys(brain).length + "):</b><br>";
+  for(let k in brain){
+    if(brain[k]==="__SHOW_LEARNED__") continue;
+    html += `<div class="learned-item"><span><b>${k}</b> = ${brain[k]}</span><button class="del" onclick="deleteOne('${k.replace(/'/g, "\\'")}')">X</button></div>`;
+  }
+  learnedBox.innerHTML = html;
+  learnedBox.scrollIntoView({behavior:"smooth"});
+}
+function deleteOne(k){
+  delete brain[k];
+  saveBrain();
+  showLearned();
+  addMsg("Deleted '" + k + "' from my brain. 🗑️", "ai");
+}
+function resetBrain(){
+  if(!confirm("Are you sure? This will forget EVERYTHING you taught me!")) return;
+  localStorage.removeItem('peace_brain_v2');
+  location.reload();
 }
 
 input.addEventListener('keydown', e => { if(e.key === 'Enter') send(); });
