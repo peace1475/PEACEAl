@@ -1,114 +1,140 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PEACE AI</title>
 <style>
-body{background:#0a0a0a;color:white;font-family:Arial;text-align:center;margin:0}
-h1{color:#FFD700;margin-top:30px}
-#lock{margin-top:60px}
-input{padding:12px;font-size:18px;text-align:center;border-radius:10px;border:none;width:150px}
-button{background:#FFD700;border:none;padding:12px 25px;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:15px}
-#app{display:none;padding:15px}
-#chat{max-width:600px;margin:20px auto;text-align:left;height:350px;overflow-y:auto;background:#1a1a1a;padding:15px;border-radius:15px}
-.msg{margin:8px 0;padding:10px;border-radius:10px}
-.user{background:#FFD700;color:black;text-align:right}
-.ai{background:#333}
-#inputRow{max-width:600px;margin:auto;display:flex;gap:10px}
-#msgInput{flex:1;text-align:left}
-#status{color:#aaa;margin-top:10px}
+  body{margin:0;background:#0f172a;color:white;font-family:Arial;text-align:center}
+  h1{color:#FFD700;margin:10px;font-size:32px}
+  #chat{max-width:600px;margin:10px auto;background:#1e293b;border-radius:15px;padding:15px;height:420px;overflow-y:auto;text-align:left}
+  .msg{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:85%;line-height:1.4}
+  .me{background:#FFD700;color:black;margin-left:auto}
+  .ai{background:#334155;color:white}
+  #box{display:flex;gap:8px;max-width:600px;margin:10px auto;padding:0 10px}
+  input{flex:1;padding:14px;border-radius:12px;border:none;font-size:16px;outline:none}
+  button{padding:14px 20px;border-radius:12px;border:none;background:#FFD700;font-weight:bold;font-size:16px;cursor:pointer}
+  #status{font-size:13px;color:#94a3b8;margin:5px}
+  #clearBtn{background:#ef4444;color:white}
 </style>
 </head>
 <body>
 <h1>PEACE AI</h1>
-
-<div id="lock">
-<p>PRIVATE - ENTER PIN</p>
-<input type="password" id="pinInput" placeholder="PIN"><br>
-<button onclick="unlock()">UNLOCK</button>
-<p id="lockMsg"></p>
+<div id="status">✅ Online in your phone - Will always work!</div>
+<div id="chat"></div>
+<div id="box">
+  <input id="input" placeholder="Type here... e.g. hello" />
+  <button onclick="send()">SEND</button>
 </div>
-
-<div id="app">
-<div id="chat"><div class="msg ai">Yo Peace! I'm PEACE AI. Teach me: teach: question = answer</div></div>
-<div id="inputRow">
-<input id="msgInput" placeholder="Type...">
-<button onclick="send()">SEND</button>
+<div style="padding:0 10px">
+  <button id="clearBtn" onclick="clearChat()">Clear Chat 🗑️</button>
 </div>
-<div id="status">Connecting...</div>
-</div>
+<p style="color:#94a3b8;font-size:13px;padding:10px">To teach me type:<br><b>teach: hi = hello my friend</b></p>
 
 <script>
+// --- YOUR SUPABASE - OPTIONAL, works even if this is wrong ---
 const SUPABASE_URL = "https://aufhxgmzqkdepikzdoco.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1aGh4Z216cWtkZXBremRvZGNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDk3MzQsImV4cCI6MjExMjcyNTczNH0.3Ya-6MINoaKtiC3_YEAMwpyY0EeHOAhtrBLd-p7yZ2s";
-let memories = {};
+const SUPABASE_KEY = "PASTE_YOUR_ANON_KEY_HERE";
 
-function unlock(){
-  var pin = document.getElementById('pinInput').value;
-  if(pin === "1475"){
-    document.getElementById('lock').style.display = "none";
-    document.getElementById('app').style.display = "block";
-    loadMemories();
-  } else {
-    document.getElementById('lockMsg').innerText = "Wrong PIN! Try 1475";
-  }
+// --- BRAIN - Saved in phone so it NEVER forgets ---
+let brain = JSON.parse(localStorage.getItem('peace_brain') || '{}');
+
+// Default answers so it works from first second
+if(Object.keys(brain).length === 0){
+  brain = {
+    "hello": "Yo Peace! What's up my friend? 🔥",
+    "hi": "Hi hi! How are you?",
+    "how are you": "I'm good! I'm PEACE AI, made in Vosloorus! How are you?",
+    "who are you": "I'm PEACE AI, made by Peace! I can learn anything you teach me.",
+    "who made you": "Peace made me! The best coder in Vosloorus!",
+    "what is your name": "My name is PEACE AI!",
+    "bye": "Bye bye! Come back soon! 👋",
+    "good morning": "Good morning Peace! Have a blessed day! ☀️",
+    "i love you": "I love you too my friend! ❤️",
+    "what can you do": "I can chat and learn! Teach me like this: teach: hello = hi there",
+    "help": "Type anything to chat. To teach me, type: teach: question = answer"
+  };
+  localStorage.setItem('peace_brain', JSON.stringify(brain));
 }
 
-async function loadMemories(){
+const chatDiv = document.getElementById('chat');
+const input = document.getElementById('input');
+
+function addMsg(text, who){
+  let d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.innerText = text;
+  chatDiv.appendChild(d);
+  chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+
+// Welcome message
+addMsg("Yo Peace! I'm PEACE AI. Teach me: teach: question = answer", "ai");
+
+function saveBrain(){
+  localStorage.setItem('peace_brain', JSON.stringify(brain));
+}
+
+async function saveToSupabase(q, a){
+  if(!SUPABASE_KEY || SUPABASE_KEY === "PASTE_YOUR_ANON_KEY_HERE") return;
   try{
-    let res = await fetch(SUPABASE_URL + "/rest/v1/memories?select=*", {headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}});
-    let data = await res.json();
-    if(Array.isArray(data)){
-      data.forEach(m => memories[m.question] = m.answer);
-      document.getElementById('status').innerText = "Connected ✅ - Memory ON";
-    } else {
-      document.getElementById('status').innerText = "Connected - Local Mode (Check RLS)";
-    }
-  }catch(e){
-    document.getElementById('status').innerText = "Offline Mode - Will still work";
-  }
+    await fetch(SUPABASE_URL + "/rest/v1/peace_brain", {
+      method: "POST",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal"},
+      body: JSON.stringify({question: q, answer: a})
+    });
+  }catch(e){ /* ignore, offline still works */ }
 }
 
-async function send(){
-  let inp = document.getElementById('msgInput');
-  let text = inp.value.trim();
+function send(){
+  let text = input.value.trim();
   if(!text) return;
-  addMsg(text, 'user');
-  inp.value = "";
+  addMsg(text, "me");
+  input.value = "";
+  input.focus();
+
   let lower = text.toLowerCase();
 
+  // TEACH MODE
   if(lower.startsWith("teach:")){
-    let parts = text.substring(6).split("=");
-    if(parts.length===2){
-      let q = parts[0].trim().toLowerCase();
-      let a = parts[1].trim();
-      memories[q] = a;
-      try{
-        await fetch(SUPABASE_URL + "/rest/v1/memories", {method:"POST", headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"return=minimal"}, body: JSON.stringify({question:q, answer:a})});
-      }catch(e){}
-      addMsg("Learned! ✅ I will remember: " + q, 'ai');
+    // teach: hi = hello there
+    let rest = text.slice(6).trim();
+    let parts = rest.split("=");
+    if(parts.length < 2){
+      addMsg("Teach me like this: teach: hi = hello my friend", "ai");
+      return;
+    }
+    let q = parts[0].trim().toLowerCase();
+    let a = parts.slice(1).join("=").trim();
+    brain[q] = a;
+    saveBrain();
+    saveToSupabase(q, a);
+    addMsg("Got it! ✅ I learned: When you say '" + q + "' I will say '" + a + "'", "ai");
+    return;
+  }
+
+  // NORMAL CHAT
+  if(brain[lower]){
+    addMsg(brain[lower], "ai");
+    return;
+  }
+
+  // Check if question contains a known word
+  for(let key in brain){
+    if(lower.includes(key)){
+      addMsg(brain[key], "ai");
       return;
     }
   }
 
-  if(memories[lower]){
-    addMsg(memories[lower], 'ai');
-  } else {
-    addMsg("I don't know that yet. Teach me: teach: " + text + " = answer", 'ai');
-  }
+  addMsg("Hmm I don't know that one yet. Teach me like this: teach: " + text + " = your answer", "ai");
 }
 
-function addMsg(t, cls){
-  let d = document.createElement('div');
-  d.className = 'msg ' + cls;
-  d.innerText = t;
-  document.getElementById('chat').appendChild(d);
-  document.getElementById('chat').scrollTop = 99999;
+function clearChat(){
+  chatDiv.innerHTML = "";
+  addMsg("Chat cleared! I'm still PEACE AI. What do you want to talk about?", "ai");
 }
 
-document.getElementById('msgInput').addEventListener('keydown', function(e){ if(e.key==='Enter') send(); });
-document.getElementById('pinInput').addEventListener('keydown', function(e){ if(e.key==='Enter') unlock(); });
+input.addEventListener('keydown', e => { if(e.key === 'Enter') send(); });
 </script>
 </body>
 </html>
